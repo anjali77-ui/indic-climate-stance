@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate Stance AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="brand">🌍 Climate Stance AI</div>
+        <span class="model-tag">Powered by IndicBERT v2</span>
+    </header>
+
+    <main>
+        <section class="hero">
+            <span class="eyebrow">AI-POWERED COMMENT ANALYSIS</span>
+            <h1>Understand the <span>Stance.</span></h1>
+            <p>Analyze Hindi and Bengali YouTube comments about climate change and global warming.</p>
+        </section>
+
+        <section class="analyzer">
+            <h2>Analyze a Comment</h2>
+            <label for="language">Choose comment language</label>
+            <select id="language">
+                <option value="Hindi">Hindi</option>
+                <option value="Bengali">Bengali</option>
+            </select>
+
+            <label for="comment">Your YouTube comment</label>
+            <textarea id="comment" placeholder="अपना हिंदी या বাংলা comment यहाँ लिखें..."></textarea>
+
+            <div class="bottom-row">
+                <span id="char-count">0 characters</span>
+                <button id="clear-btn" class="clear-btn">Clear</button>
+            </div>
+
+            <button id="analyze-btn" class="analyze-btn">Analyze Stance →</button>
+
+            <div id="result" class="result hidden" aria-live="polite"></div>
+        </section>
+
+        <section class="info">
+            <h2>How it works</h2>
+            <div class="info-grid">
+                <article><span>01</span><h3>Enter Comment</h3><p>Paste a Hindi or Bengali YouTube comment.</p></article>
+                <article><span>02</span><h3>AI Analysis</h3><p>IndicBERT v2 analyzes the comment's stance.</p></article>
+                <article><span>03</span><h3>Get Result</h3><p>View the predicted stance and confidence.</p></article>
+            </div>
+        </section>
+
+        <footer>Fine-tuned IndicBERT v2 · Hindi & Bengali · Against / Favour / None</footer>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
