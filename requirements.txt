@@ -1,7 +1,4 @@
-fastapi
-uvicorn
-python-dotenv
-huggingface_hub
 transformers>=5.0.0
 safetensors
 torch
+spaces
