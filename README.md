@@ -1,3 +1,11 @@
+---
+title: Climate Stance AI
+emoji: 🌍
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+---
 # Multilingual Climate Stance Detection
 
 ## About the Project
