@@ -1,87 +1,67 @@
-
-
-import os
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import gradio as gr
+import spaces
 import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-app = FastAPI(title="Climate Stance AI")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-MODEL_PATH = os.path.dirname(os.path.abspath(__file__))
 MODEL_ID = "Priya0000000/indic-climate-stance-model"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-
 model = AutoModelForSequenceClassification.from_pretrained(
     MODEL_ID,
-    use_kernels=False
-)
-
+    use_kernels=False,
+).to(DEVICE)
 model.eval()
 
-# Verify these label mappings against your training code
 LABELS = {
     0: "Against",
     1: "Favour",
-    2: "None"
+    2: "None",
 }
 
-class CommentRequest(BaseModel):
-    text: str
 
-@app.get("/")
-def home():
-    return FileResponse(os.path.join(MODEL_PATH, "index.html"))
-
-@app.get("/style.css")
-def styles():
-    return FileResponse(os.path.join(MODEL_PATH, "style.css"))
-
-@app.get("/script.js")
-def script():
-    return FileResponse(os.path.join(MODEL_PATH, "script.js"))
-
-@app.get("/health")
-def health():
-    return {"status": "healthy"}
-
-@app.post("/predict")
-def predict(request: CommentRequest):
-    text = request.text.strip()
-
+@spaces.GPU
+def predict_stance(language: str, text: str):
+    text = (text or "").strip()
     if not text:
-        raise HTTPException(400, "Please enter a comment")
+        return "Please enter a comment first.", {}
 
     inputs = tokenizer(
         text,
         return_tensors="pt",
         truncation=True,
         max_length=512,
-        padding=True
-    )
+        padding=True,
+    ).to(DEVICE)
 
     with torch.no_grad():
         outputs = model(**inputs)
-        probabilities = torch.softmax(outputs.logits, dim=1)[0]
+        probs = torch.softmax(outputs.logits, dim=1)[0]
 
-    prediction = int(torch.argmax(probabilities))
+    pred_idx = int(torch.argmax(probs))
+    confidence = round(probs[pred_idx].item() * 100, 2)
+    summary = f"Prediction ({language}): {LABELS[pred_idx]} | Confidence: {confidence}%"
+    scores = {LABELS[i]: float(probs[i].item()) for i in range(len(LABELS))}
+    return summary, scores
 
-    return {
-        "comment": text,
-        "prediction": LABELS[prediction],
-        "confidence": round(probabilities[prediction].item() * 100, 2)
-    }
+
+demo = gr.Interface(
+    fn=predict_stance,
+    inputs=[
+        gr.Dropdown(["Hindi", "Bengali"], value="Hindi", label="Comment language"),
+        gr.Textbox(
+            lines=4,
+            label="Your YouTube comment",
+            placeholder="अपना हिंदी या বাংলা comment यहाँ लिखें...",
+        ),
+    ],
+    outputs=[
+        gr.Textbox(label="Result"),
+        gr.Label(label="Class Probabilities"),
+    ],
+    title="🌍 Climate Stance AI",
+    description="Powered by fine-tuned IndicBERT v2 · Detects climate stance in Hindi & Bengali comments.",
+)
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    demo.launch()
