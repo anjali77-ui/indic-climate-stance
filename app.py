@@ -18,15 +18,12 @@ app.add_middleware(
 )
 
 MODEL_PATH = os.path.dirname(os.path.abspath(__file__))
+MODEL_ID = "Priya0000000/indic-climate-stance-model"
 
-tokenizer = AutoTokenizer.from_pretrained(
-    MODEL_PATH,
-    local_files_only=True
-)
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
 model = AutoModelForSequenceClassification.from_pretrained(
-    MODEL_PATH,
-    local_files_only=True,
+    MODEL_ID,
     use_kernels=False
 )
 
