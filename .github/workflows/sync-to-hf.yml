@@ -11,8 +11,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true   # Important: downloads real model.safetensors instead of pointer
+          lfs: true
 
+      # 1. Push full files (including 1.11 GB model.safetensors) to a Model repo
+      - uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: Priya0000000/indic-climate-stance-model
+          hf_token: ${{ secrets.HF_TOKEN }}
+          repo_type: model
+
+      # 2. Remove the huge model file before syncing to the Space (1 GB limit)
+      - name: Remove large files for Space repo
+        run: rm -f model.safetensors training_args.bin
+
+      # 3. Push lightweight app code (~8 MB) to your Docker Space
       - uses: huggingface/hub-sync@v0.3.0
         with:
           github_repo_id: ${{ github.repository }}
