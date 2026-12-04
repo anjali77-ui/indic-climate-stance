@@ -2,3 +2,4 @@ transformers>=5.0.0
 safetensors
 torch
 spaces
+pandas
